@@ -21,7 +21,9 @@ jobs:
           clang-format --dry-run --Werror src/*.m
 
       - name: Build container image
-        run: docker build -t appleidfix-build -f Containerfile .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: docker build --secret id=github_token,env=GITHUB_TOKEN -t appleidfix-build -f Containerfile .
 
       - name: Build .deb package
         run: docker run --rm -v "$PWD:/build:Z" appleidfix-build
