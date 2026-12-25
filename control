@@ -1,0 +1,9 @@
+Package: dev.playday3008.appleidfix
+Name: AppleIDFix
+Version: 1.0.0
+Architecture: iphoneos-arm
+Depends: mobilesubstrate, firmware (>= 10.3), firmware (<< 11.0)
+Description: Fixes the "Verification Failed" error when signing in to an Apple ID on iOS 10.3.4. Apple's login server randomly refuses requests carrying the default User-Agent of that version, so this sends a shorter one.
+Maintainer: PlayDay <18056374+playday3008@users.noreply.github.com>
+Author: PlayDay
+Section: Tweaks

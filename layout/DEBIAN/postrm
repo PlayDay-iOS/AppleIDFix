@@ -1,0 +1,6 @@
+#!/bin/sh
+# Restart the login service without the tweak. Upgrades are handled by postinst.
+case "$1" in
+    remove | purge) launchctl stop com.apple.akd >/dev/null 2>&1 || true ;;
+esac
+exit 0

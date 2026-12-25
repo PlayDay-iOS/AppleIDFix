@@ -1,0 +1,10 @@
+#!/bin/sh
+# Restart the login service so it loads the tweak. launchctl stop also works
+# when the service ignores SIGTERM, which killall does not.
+launchctl stop com.apple.akd >/dev/null 2>&1 || true
+
+# Tell Cydia and Zebra that no respring is needed.
+if [ -n "${CYDIA:-}" ]; then
+    echo "finish:return" >&"${CYDIA%% *}"
+fi
+exit 0
