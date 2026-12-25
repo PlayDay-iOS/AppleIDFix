@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark the GitHub release as a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version from control
+        id: version
+        run: |
+          ver=$(awk '/^Version:/ {print $2}' control)
+          [ -n "$ver" ] || { echo "control file has no Version field" >&2; exit 1; }
+          if git ls-remote --exit-code --tags origin "v$ver" >/dev/null; then
+              echo "tag v$ver already exists, bump Version in control first" >&2
+              exit 1
+          fi
+          echo "tag=v$ver" >> "$GITHUB_OUTPUT"
+
+      - name: Build container image
+        run: docker build -t appleidfix-build -f Containerfile .
+
+      - name: Build .deb package
+        run: docker run --rm -v "$PWD:/build:Z" appleidfix-build
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if [ "$PRERELEASE" = true ]; then kind=--prerelease; else kind=--latest; fi
+          gh release create "$TAG" packages/*.deb --target "$GITHUB_SHA" --title "$TAG" --generate-notes "$kind"

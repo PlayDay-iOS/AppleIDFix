@@ -1,0 +1,33 @@
+name: Build .deb
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint
+        run: |
+          shellcheck -s sh layout/DEBIAN/*
+          clang-format --dry-run --Werror src/*.m
+
+      - name: Build container image
+        run: docker build -t appleidfix-build -f Containerfile .
+
+      - name: Build .deb package
+        run: docker run --rm -v "$PWD:/build:Z" appleidfix-build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb-package
+          path: packages/*.deb
+          if-no-files-found: error
